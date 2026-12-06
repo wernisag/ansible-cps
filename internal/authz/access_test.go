@@ -170,9 +170,15 @@ func TestUnionShownOnceAllGrounds(t *testing.T) {
 func TestRemovedMembershipRevokes(t *testing.T) {
 	c := testCatalog()
 	before := subject(grp("corp.example.com", "software_programming"))
-	a1, _ := SoftwareAccess(before, c)
+	a1, err := SoftwareAccess(before, c)
+	if err != nil {
+		t.Fatal(err)
+	}
 	after := subject() // исключён из группы
-	a2, _ := SoftwareAccess(after, c)
+	a2, err := SoftwareAccess(after, c)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(a1.Visible) == 0 || len(a2.Visible) != 0 {
 		t.Fatalf("removal must revoke access: before=%v after=%v", a1.Visible, a2.Visible)
 	}
@@ -190,7 +196,10 @@ func TestUserPrincipalGrant(t *testing.T) {
 		t.Fatalf("user grant must apply to that user only: %v", a.Visible)
 	}
 	other := subject()
-	a2, _ := SoftwareAccess(other, testCatalog())
+	a2, err := SoftwareAccess(other, testCatalog())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if containsStr(a2.Visible, "photoshop") {
 		t.Fatal("user grant must not leak to another user")
 	}
