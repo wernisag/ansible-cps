@@ -14,7 +14,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: cps-tools <command> [args]; commands: generate, check-catalog, verify-config, lint-errors, trace-check")
+		return fmt.Errorf("usage: cps-tools <command> [args]; commands: generate, check-catalog, verify-config, verify-api, lint-errors, trace-check")
 	}
 	switch args[0] {
 	case "generate":
@@ -23,6 +23,8 @@ func run(args []string) error {
 		return checkCatalog(args[1:])
 	case "verify-config":
 		return verifyConfig(args[1:])
+	case "verify-api":
+		return verifyAPI(args[1:])
 	case "lint-errors":
 		return lintErrors(args[1:])
 	case "trace-check":

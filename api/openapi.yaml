@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: ansible-cps API
+  version: 0.0.0
+  description: >
+    Каркас M0. Владелец контракта — этот файл (docs/08-api.md);
+    серверные интерфейсы и типы генерируются (ADR-0014).
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      summary: Живость процесса
+      responses:
+        "200":
+          description: процесс работает
+          content:
+            text/plain:
+              schema:
+                type: string
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Готовность (AD/БД/ansible); unknown — допустимый штатный ответ
+      responses:
+        "200":
+          description: готов
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "503":
+          description: не готов или исход неизвестен
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  schemas:
+    Problem:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        reason:
+          type: string
+        known:
+          type: array
+          items:
+            type: string
+        job_id:
+          type: string
+        host:
+          type: string
+    Readiness:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ready]
+    JobStatus:
+      $ref: "enums.gen.yaml#/components/schemas/JobStatus"
+    HostStatus:
+      $ref: "enums.gen.yaml#/components/schemas/HostStatus"
+    Verification:
+      $ref: "enums.gen.yaml#/components/schemas/Verification"
+    Reason:
+      $ref: "enums.gen.yaml#/components/schemas/Reason"

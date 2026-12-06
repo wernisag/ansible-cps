@@ -8,10 +8,12 @@ verify: generate
 	go run ./cmd/cps-tools verify-config
 	$(MAKE) lint
 	$(MAKE) test
+	go run ./cmd/cps-tools verify-api
 	go run ./cmd/cps-tools trace-check --stage=$(STAGE)
 
 generate:
 	go run ./cmd/cps-tools generate
+	go tool oapi-codegen --config api/codegen.yaml api/openapi.yaml
 
 lint: bin/golangci-lint
 	./bin/golangci-lint run
