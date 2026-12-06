@@ -52,6 +52,7 @@
 ```
 cmd/ansible-cps/        # сервер и воркер (режимы одного бинарника)
 cmd/cps-tools/          # generate, verify, trace-check
+cmd/cpscli/             # общие границы cmd: маппинг config→directory, catalog→authz, file:-секреты
 internal/directory/     # LDAP по тенантам: пользователи, группы (вложенные), компьютеры
 internal/identity/      # аутентификация: Kerberos/SPNEGO, LDAP bind
 internal/authz/         # правила доступа к ПО и матрица ролей (чистая логика)

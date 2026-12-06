@@ -42,6 +42,8 @@ func report(args []string) error {
 		switch {
 		case strings.Contains(level, "Windows"):
 			status = "not_run_in_ci (dedicated stand, M7)"
+		case strings.Contains(level, "Интеграция: AD"), strings.Contains(level, "вложенные группы и тенанты"):
+			status = "not_run (CPS_TEST_LDAP_URL unset; no AD/LDAP stand in this environment)"
 		case strings.Contains(level, "Интеграция"), strings.Contains(level, "Политики ключей"), strings.Contains(level, "Самопроверка"):
 			status = "not_run (no containers/stands in M0 environment; arrives with the owning milestone)"
 		case strings.Contains(where, "nightly"):
@@ -49,5 +51,6 @@ func report(args []string) error {
 		}
 		fmt.Printf("  %s\t%s\n", level, status)
 	}
+	fmt.Println("  SQ-B11 nesting strategy choice\tnot_checked (both in_chain/token_groups implemented; real-AD verification needs a stand)")
 	return nil
 }

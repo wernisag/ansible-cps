@@ -1,4 +1,7 @@
-package main
+// Package cpscli — общие границы cmd-бинарников: маппинг config → directory
+// и разрешение file:-секретов. Единственный владелец этого маппинга
+// (принцип 5); доменные модули остаются чистыми (docs/02).
+package cpscli
 
 import (
 	"errors"
@@ -11,10 +14,10 @@ import (
 	"github.com/wernisag/ansible-cps/internal/directory"
 )
 
-var errVaultNotImplemented = errors.New("vault secret store arrives at M3")
+var ErrVaultNotImplemented = errors.New("vault secret store arrives at M3")
 
-// resolveSecret: file:-ссылки читаются с диска; vault: — этап M3.
-func resolveSecret(ref string) (string, error) {
+// ResolveSecret: file:-ссылки читаются с диска; vault: — этап M3.
+func ResolveSecret(ref string) (string, error) {
 	switch {
 	case strings.HasPrefix(ref, "file:"):
 		data, err := os.ReadFile(strings.TrimPrefix(ref, "file:"))
@@ -23,15 +26,15 @@ func resolveSecret(ref string) (string, error) {
 		}
 		return strings.TrimSpace(string(data)), nil
 	case strings.HasPrefix(ref, "vault:"):
-		return "", errVaultNotImplemented
+		return "", ErrVaultNotImplemented
 	default:
 		return "", fmt.Errorf("secret reference must use a file: or vault: prefix")
 	}
 }
 
-// tenantParams — маппинг config.Tenant → directory.TenantParams (граница вызова).
-func tenantParams(t config.Tenant) (directory.TenantParams, error) {
-	password, err := resolveSecret(t.LDAP.Bind.Password)
+// TenantParams — маппинг config.Tenant → directory.TenantParams.
+func TenantParams(t config.Tenant) (directory.TenantParams, error) {
+	password, err := ResolveSecret(t.LDAP.Bind.Password)
 	if err != nil {
 		return directory.TenantParams{}, err
 	}
@@ -61,7 +64,7 @@ func tenantParams(t config.Tenant) (directory.TenantParams, error) {
 	}, nil
 }
 
-func tenantScopes(cfg *config.Config) []directory.TenantScope {
+func TenantScopes(cfg *config.Config) []directory.TenantScope {
 	var out []directory.TenantScope
 	for _, t := range cfg.Tenants {
 		out = append(out, directory.TenantScope{Name: t.Name, DN: directory.ScopeDNFromValue(t.Scope.Type, t.Scope.Value)})
@@ -69,7 +72,7 @@ func tenantScopes(cfg *config.Config) []directory.TenantScope {
 	return out
 }
 
-func tenantByName(cfg *config.Config, name string) (config.Tenant, bool) {
+func TenantByName(cfg *config.Config, name string) (config.Tenant, bool) {
 	for _, t := range cfg.Tenants {
 		if t.Name == name {
 			return t, true

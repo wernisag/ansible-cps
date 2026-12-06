@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/wernisag/ansible-cps/cmd/cpscli"
 	"github.com/wernisag/ansible-cps/internal/config"
 	"github.com/wernisag/ansible-cps/internal/directory"
 )
@@ -108,9 +109,9 @@ func directoryChecks(cfg *config.Config, d directory.Dialer, testUser, testGroup
 	var problems []string
 	resolved, vaultSkips := 0, 0
 	for _, t := range cfg.Tenants {
-		params, err := tenantParams(t)
+		params, err := cpscli.TenantParams(t)
 		if err != nil {
-			if errors.Is(err, errVaultNotImplemented) {
+			if errors.Is(err, cpscli.ErrVaultNotImplemented) {
 				vaultSkips++
 				problems = append(problems, t.Name+": vault secret not resolvable until M3 (not_checked)")
 				continue
@@ -155,12 +156,12 @@ func directoryChecks(cfg *config.Config, d directory.Dialer, testUser, testGroup
 }
 
 func probeTenant(cfg *config.Config, testUser string) (directory.TenantParams, error) {
-	name, ok := directory.Attribute(testUser, tenantScopes(cfg))
+	name, ok := directory.Attribute(testUser, cpscli.TenantScopes(cfg))
 	if !ok {
 		return directory.TenantParams{}, fmt.Errorf("test user %q is outside all tenant scopes", testUser)
 	}
-	t, _ := tenantByName(cfg, name)
-	return tenantParams(t)
+	t, _ := cpscli.TenantByName(cfg, name)
+	return cpscli.TenantParams(t)
 }
 
 func nestingCheck(ctx context.Context, cfg *config.Config, d directory.Dialer, testUser, testGroup string) checkResult {
@@ -198,9 +199,9 @@ func bootstrapAdminCheck(ctx context.Context, cfg *config.Config, d directory.Di
 	r := checkResult{ID: "SQ-M6"}
 	var params []directory.TenantParams
 	for _, t := range cfg.Tenants {
-		p, err := tenantParams(t)
+		p, err := cpscli.TenantParams(t)
 		if err != nil {
-			if errors.Is(err, errVaultNotImplemented) {
+			if errors.Is(err, cpscli.ErrVaultNotImplemented) {
 				continue
 			}
 			r.Status, r.Reason = "failed", err.Error()
