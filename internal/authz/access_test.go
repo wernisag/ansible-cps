@@ -119,7 +119,10 @@ func TestSameSAMDifferentDomain(t *testing.T) {
 		t.Fatalf("only the grant of the matching domain applies: %v", a.Visible)
 	}
 	s2 := subject(grp("corp.example.com", "software_programming"))
-	a2, _ := SoftwareAccess(s2, testCatalog())
+	a2, err := SoftwareAccess(s2, testCatalog())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if containsStr(a2.Visible, "photoshop") {
 		t.Fatal("corp group must not receive other-domain grant")
 	}
