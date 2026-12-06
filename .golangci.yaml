@@ -23,6 +23,9 @@ linters:
         # ошибка записи в ResponseWriter не обрабатывается на уровне handler:
         # соединение уже оборвано, ответ не доставить (граница HTTP, docs/06 §1)
         - fmt.Fprintln(net/http.ResponseWriter)
+        # закрытие read-only LDAP-соединения не влияет на результат запроса
+        - (github.com/wernisag/ansible-cps/internal/directory.Conn).Close
+        - (*github.com/go-ldap/ldap/v3.Conn).Close
     exhaustive:
       default-signifies-exhaustive: true
     depguard:
