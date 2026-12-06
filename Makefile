@@ -1,4 +1,4 @@
-STAGE ?= M0
+STAGE ?= M1
 GOLANGCI_VERSION := v2.15.0
 
 .PHONY: verify generate test lint
