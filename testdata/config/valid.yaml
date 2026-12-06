@@ -1,0 +1,67 @@
+run:
+  mode: all
+server:
+  public_url: https://cps.corp.example.com
+  tls:
+    cert: file:/etc/cps/tls.crt
+    key: file:/etc/cps/tls.key
+db:
+  dsn: postgres://cps@db.corp.example.com:5432/cps?sslmode=verify-full
+  password: file:/etc/cps/db-password
+  evidence_role: { accepted: true, by: admin }
+access:
+  bootstrap_admin: { domain: corp.example.com, sam: cps-admin }
+auth:
+  spnego:
+    enabled: false
+  ldap_bind:
+    enabled: true
+    login_format: upn
+host_binding:
+  attribute: extensionAttribute10
+  delegation_ack: { accepted: true, by: admin }
+  windows_gpo_ack: { accepted: true, by: admin }
+risk_ack:
+  host_binding: { accepted: true, by: security }
+ssh:
+  user: cps-svc
+  key:
+    store: file
+    path: /etc/cps/ssh_key
+  pubkey:
+    distribution: manual
+  host_key:
+    initial: admin_confirm
+    on_change: block
+  windows:
+    setup_ack: { accepted: true, by: admin }
+ansible:
+  bin: /usr/bin/ansible-playbook
+  collections: /opt/cps/collections
+artifacts:
+  path: /var/lib/cps/artifacts
+  quota: 50
+  delivery: ansible_copy
+sources:
+  preconfigured_ack: { accepted: true, by: admin }
+evidence:
+  retention: { indefinite: true }
+  archive: export to cold storage monthly
+  alert: ops@corp.example.com
+ops:
+  backup: daily 02:00, restore test weekly
+  rotation: security team, every 90 days
+secrets:
+  store: file
+  path: /etc/cps/secrets
+  ack: { accepted: true, by: admin }
+tenants:
+  - name: corp
+    scope: { type: domain, value: corp.example.com }
+    ldap:
+      servers: [dc1.corp.example.com:636]
+      tls: { mode: ldaps }
+      bind:
+        dn: CN=cps-read,OU=Service,DC=corp,DC=example,DC=com
+        password: file:/etc/cps/ldap-password
+      nesting: in_chain

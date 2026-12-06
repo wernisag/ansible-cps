@@ -4,6 +4,7 @@ STAGE ?= M0
 verify: generate
 	git diff --exit-code
 	go run ./cmd/cps-tools check-catalog
+	go run ./cmd/cps-tools verify-config
 	$(MAKE) test
 
 generate:

@@ -28,7 +28,10 @@ func generate(args []string) error {
 	if err := genEnums(*root); err != nil {
 		return err
 	}
-	return genCatalogSchemas(*root)
+	if err := genCatalogSchemas(*root); err != nil {
+		return err
+	}
+	return genConfigDocs(*root)
 }
 
 func genCatalogSchemas(root string) error {
