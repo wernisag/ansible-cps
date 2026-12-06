@@ -1,0 +1,42 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - exhaustive
+    - depguard
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+  settings:
+    errcheck:
+      check-blank: true
+      exclude-functions:
+        - fmt.Fprintf(*strings.Builder)
+        - fmt.Fprintln(*strings.Builder)
+        - (*strings.Builder).WriteString
+        # ошибка записи в ResponseWriter не обрабатывается на уровне handler:
+        # соединение уже оборвано, ответ не доставить (граница HTTP, docs/06 §1)
+        - fmt.Fprintln(http.ResponseWriter)
+    exhaustive:
+      default-signifies-exhaustive: true
+    depguard:
+      rules:
+        domain-purity:
+          files:
+            - "**/internal/catalog/**"
+            - "**/internal/jobs/**"
+          deny:
+            - pkg: github.com/wernisag/ansible-cps/internal/config
+              desc: "catalog/jobs depend only on evidence (docs/02 dependency rule)"
+            - pkg: github.com/wernisag/ansible-cps/internal/api
+              desc: "catalog/jobs depend only on evidence (docs/02 dependency rule)"
+  exclusions:
+    paths:
+      - testdata
+      - bin

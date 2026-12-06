@@ -1,15 +1,24 @@
 STAGE ?= M0
+GOLANGCI_VERSION := v2.15.0
 
-.PHONY: verify generate test
+.PHONY: verify generate test lint
 verify: generate
 	git diff --exit-code
 	go run ./cmd/cps-tools check-catalog
 	go run ./cmd/cps-tools verify-config
+	$(MAKE) lint
 	$(MAKE) test
 	go run ./cmd/cps-tools trace-check --stage=$(STAGE)
 
 generate:
 	go run ./cmd/cps-tools generate
+
+lint: bin/golangci-lint
+	./bin/golangci-lint run
+	go run ./cmd/cps-tools lint-errors
+
+bin/golangci-lint:
+	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_VERSION)/install.sh | sh -s -- -b ./bin $(GOLANGCI_VERSION)
 
 test:
 	go test ./...
