@@ -164,6 +164,7 @@ const (
 	ReasonSecretUnavailable      Reason = "secret_unavailable"
 	ReasonToolchainMismatch      Reason = "toolchain_mismatch"
 	ReasonSourceNotSupportedYet  Reason = "source_not_supported_yet"
+	ReasonArtifactQuarantined    Reason = "artifact_quarantined"
 )
 
 func FailReasons() []Reason {
@@ -175,7 +176,7 @@ func UnknownReasons() []Reason {
 }
 
 func RejectedReasons() []Reason {
-	return []Reason{ReasonHostBlocked, ReasonHostUnknown, ReasonHostNotReported, ReasonHostNotInDirectory, ReasonHostAmbiguous, ReasonInvalidInput, ReasonSecretUnavailable, ReasonToolchainMismatch, ReasonSourceNotSupportedYet}
+	return []Reason{ReasonHostBlocked, ReasonHostUnknown, ReasonHostNotReported, ReasonHostNotInDirectory, ReasonHostAmbiguous, ReasonInvalidInput, ReasonSecretUnavailable, ReasonToolchainMismatch, ReasonSourceNotSupportedYet, ReasonArtifactQuarantined}
 }
 
 func AllReasons() []Reason {

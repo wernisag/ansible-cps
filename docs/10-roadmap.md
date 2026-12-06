@@ -30,7 +30,7 @@
 - `plan`, `ansiblegen` (golden), `executor` + callback-плагин, `secrets` (каталог/Vault), `hosts` (доверие ключам, блокировки), `artifacts`, `artifact_delivery`.
 - Интеграция на Linux-контейнерах: установка, идемпотентность, обрыв, четыре комбинации политик ключей, ограниченный sudo, хэш файла.
 - **Блокирующих вопросов нет** (OQ-17, OQ-20 закрыты).
-- **Готово:** AC-FR06-1/2/3, AC-FR07-1/3/4/6/7 (Linux; Windows — M7), AC-FR09-1/2, AC-FR12-1…5, AC-FR13-1…4, AC-FS-5…18/22…27/42/43; сканер секретов зелёный.
+- **Готово:** AC-FR06-1/2/3, AC-FR07-1/3/4/6/7 (Linux; Windows — M7), AC-FR09-1/2, AC-FR12-1…5, AC-FR13-1…6, AC-FS-5…18/22…27/42/43/44; сканер секретов зелёный.
 
 ## M4. Идентификация
 - `identity`: Kerberos/SPNEGO и LDAP bind, снимки групп в evidence, fail-closed, `tenant_unknown`.

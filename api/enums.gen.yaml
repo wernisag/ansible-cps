@@ -58,3 +58,4 @@ components:
         - secret_unavailable
         - toolchain_mismatch
         - source_not_supported_yet
+        - artifact_quarantined

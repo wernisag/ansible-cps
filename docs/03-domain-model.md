@@ -24,7 +24,7 @@
 | Защищённый администратор | глобальный администратор, созданный при первой инсталляции; область — вся система, полный доступ, его нельзя ограничить; сброс и замена не предусмотрены |
 | Привязка хоста | заявленное пользователем (через атрибут его объекта в AD) имя компьютера; не доказательство принадлежности |
 | Блокировка хоста | признак, запрещающий подключения к хосту до отметки администратора о решении проблемы |
-| Файл ПО (Artifact) | файл во внутреннем хранилище с SHA-256 |
+| Файл ПО (Artifact) | файл во внутреннем хранилище с SHA-256; может быть в карантине (A-04=c, §4г) |
 | Источник пакета | репозиторий хоста, подключённый репозиторий (apt/rpm/nuget, Nexus) или файл ПО |
 | Проверка | независимое подтверждение факта (например, пакет присутствует) |
 
@@ -100,7 +100,7 @@ software: []                   # и/или отдельные приложени
 | `failed` | ошибка с зафиксированной причиной: `unreachable`, `host_key_untrusted`, `host_key_changed`, `auth_failed`, `privilege_denied`, `manager_unavailable`, `source_unavailable`, `artifact_hash_mismatch`, `package_not_found`, `installer_error` |
 | `unknown` | исход неизвестен; причины: `connection_lost_mid_install` (обрыв SSH во время установки, таймаут без ответа), `executor_lost`, `evidence_corrupted`, `invalid_transition`, `directory_unavailable` |
 | `cancelled` | не начат из-за отмены |
-| `rejected` | пункт плана отклонён до подключения: `host_blocked`, `host_unknown`, `host_not_reported`, `host_not_in_directory`, `host_ambiguous`, `invalid_input`, `secret_unavailable`, `toolchain_mismatch`, `source_not_supported_yet` |
+| `rejected` | пункт плана отклонён до подключения: `host_blocked`, `host_unknown`, `host_not_reported`, `host_not_in_directory`, `host_ambiguous`, `invalid_input`, `secret_unavailable`, `toolchain_mismatch`, `source_not_supported_yet`, `artifact_quarantined` |
 | `skipped_unsupported` | у записи нет пакета для платформы хоста (явный отказ плана, не молчаливый пропуск) |
 
 Ортогональная ось — **верификация**: `verified` / `unverified(reason)` / `contradicted`. `ok`/`changed` без `verified` не считается успехом job (AC-FR09-2).
@@ -131,6 +131,10 @@ scope: { type: ou, dn: "DC=second,DC=root,DC=local" }                      # sys
 - Защищённый администратор — параметр конфигурации (учётная запись AD), используется однократно при первой инсталляции; в таблице привязок не хранится; портал изменить его не может (AC-FR21-7/8).
 - Доступ к каталогу (grants) и роли RBAC — независимые сущности (`01` §2); область роли каталог не ограничивает (OQ-36).
 
+## 4г. Карантин файла (A-04, вариант c, ADR-0015)
+
+Состояния файла: `active` → `quarantined` (событие `artifact.quarantined`: причина `artifact_hash_mismatch`, ссылка на событие-источник, хост) → `active` (`artifact.released`: кто, когда, комментарий или новая версия). Файл в карантине не используется ни в одном плане: пункты плана ссылающиеся на него — `rejected(artifact_quarantined)`. Хост при несовпадении хэша **не** блокируется. Снятие карантина не запускает установку. Состояние восстанавливается `Replay` по потоку `artifact:<id>`.
+
 ## 5. Таблица проекций понятий
 
 | Понятие | Код | БД | API | UI | Тесты | Доки |
@@ -145,7 +149,7 @@ scope: { type: ou, dn: "DC=second,DC=root,DC=local" }                      # sys
 | Блокировка хоста | `internal/hosts` | evidence + проекция | `HostBlock` | список хостов | FR-12 | §4а |
 | Тенант | `internal/config` | — | `Tenant` | метки | FR-15 | `01` |
 | Ключ хоста | `internal/hosts` | evidence + проекция | `HostKey` | карточка хоста | AC-FR07-3/7 | §4б |
-| Файл ПО | `internal/artifacts` | метаданные + хранилище | `Artifact` | админ-раздел | FR-13 | ADR-0008 |
+| Файл ПО | `internal/artifacts` | метаданные + хранилище; карантин — evidence `artifact.quarantined/released` + проекция | `Artifact` | админ-раздел | FR-13 | ADR-0008, ADR-0015, §4г |
 
 ## 6. Идентификаторы
 

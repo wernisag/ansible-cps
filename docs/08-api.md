@@ -27,6 +27,7 @@
 | `/api/v1/admin/settings` | просмотр текущих настроек (Editor, Admin; Viewer — нет), секреты не показываются | FR-18 |
 | `/api/v1/admin/rbac/bindings` | (Admin, в пределах своей области) привязки ролей (роль, субъект, область): просмотр, создание, изменение, удаление | FR-21 |
 | `/api/v1/artifacts` | загрузка, список, удаление файлов ПО (Editor, Admin; Viewer — просмотр) | FR-13, FR-19 |
+| `/api/v1/artifacts/{id}/release` | (Editor, Admin) снять карантин файла: отметка «проверен» с комментарием или новая версия (AC-FR13-6) | FR-13 |
 | `/api/v1/catalog/{software,categories,grants}` | создание/изменение/удаление (Editor, Admin; `If-Match` по версии), просмотр (Viewer, Editor, Admin) | FR-02, FR-03, FR-19 |
 | `/api/v1/tenants` | список тенантов и состояние их LDAP-источников | FR-15 |
 | `/api/v1/plans` | построить план (предпросмотр), без запуска | FR-05 (AC-FR05-1), FR-06 |
