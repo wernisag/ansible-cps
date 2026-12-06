@@ -76,6 +76,7 @@ func expandToken(token string, defined map[string]bool) ([]string, error) {
 			out = append(out, prefix+item)
 		}
 	}
+	sort.Strings(out)
 	return out, nil
 }
 
