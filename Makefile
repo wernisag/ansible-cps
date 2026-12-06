@@ -3,6 +3,7 @@ STAGE ?= M0
 .PHONY: verify generate test
 verify: generate
 	git diff --exit-code
+	go run ./cmd/cps-tools check-catalog
 	$(MAKE) test
 
 generate:

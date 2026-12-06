@@ -14,11 +14,13 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: cps-tools <command> [args]; commands: generate, trace-check")
+		return fmt.Errorf("usage: cps-tools <command> [args]; commands: generate, check-catalog, trace-check")
 	}
 	switch args[0] {
 	case "generate":
 		return generate(args[1:])
+	case "check-catalog":
+		return checkCatalog(args[1:])
 	case "trace-check":
 		return traceCheck(args[1:])
 	default:

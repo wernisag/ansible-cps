@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/wernisag/ansible-cps/internal/catalog"
 	"github.com/wernisag/ansible-cps/internal/jobs"
 )
 
@@ -23,7 +25,33 @@ func generate(args []string) error {
 	if err := checkJobsDoc(*root); err != nil {
 		return err
 	}
-	return genEnums(*root)
+	if err := genEnums(*root); err != nil {
+		return err
+	}
+	return genCatalogSchemas(*root)
+}
+
+func genCatalogSchemas(root string) error {
+	dir := filepath.Join(root, "api", "schemas")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	for _, kind := range catalog.Kinds() {
+		s, err := catalog.Schema(kind)
+		if err != nil {
+			return err
+		}
+		s.Comments = genHeader
+		data, err := json.MarshalIndent(s, "", "  ")
+		if err != nil {
+			return err
+		}
+		path := filepath.Join(dir, kind+".gen.json")
+		if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func enumYAML(name string, values []string) string {

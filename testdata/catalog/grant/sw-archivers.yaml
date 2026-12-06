@@ -1,0 +1,7 @@
+id: sw-archivers
+principal:
+  type: group
+  domain: corp.example.com
+  sam: SW-7zip
+categories: [archivers]
+software: []

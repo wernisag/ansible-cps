@@ -1,0 +1,11 @@
+id: 7zip
+name: 7-Zip
+description: Архиватор
+categories: [archivers]
+platforms:
+  windows:
+    manager: choco
+    package: 7zip
+  linux:
+    apt: { package: p7zip-full }
+    rpm: { package: p7zip }
