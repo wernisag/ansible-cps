@@ -57,7 +57,7 @@ func (c *Config) Validate() []FieldError {
 			add(key+".name", "duplicate tenant name %q (SQ-B1)", t.Name)
 		}
 		names[t.Name] = true
-		norm := normalizeScope(t.Scope.Type, t.Scope.Value)
+		norm := NormalizeScope(t.Scope.Type, t.Scope.Value)
 		if norm == "" {
 			add(key+".scope", "scope type/value not usable (SQ-B2/B3)")
 		} else if other, dup := scopes[norm]; dup {
@@ -212,10 +212,10 @@ func checkRiskAck(key string, a RiskAck, errs *[]FieldError) {
 	}
 }
 
-func normalizeScope(scopeType, value string) string {
+func NormalizeScope(scopeType, value string) string {
 	switch scopeType {
 	case "dn":
-		return normalizeDN(value)
+		return NormalizeDN(value)
 	case "domain", "forest":
 		parts := strings.Split(strings.ToLower(strings.TrimSpace(value)), ".")
 		if len(parts) == 0 || parts[0] == "" {
@@ -230,7 +230,7 @@ func normalizeScope(scopeType, value string) string {
 	}
 }
 
-func normalizeDN(dn string) string {
+func NormalizeDN(dn string) string {
 	parts := strings.Split(dn, ",")
 	var out []string
 	for _, p := range parts {

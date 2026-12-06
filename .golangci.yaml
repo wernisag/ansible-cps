@@ -27,15 +27,20 @@ linters:
       default-signifies-exhaustive: true
     depguard:
       rules:
+        module-purity:
+          files:
+            - "**/internal/authz/**"
+            - "**/internal/directory/**"
+          deny:
+            - pkg: github.com/wernisag/ansible-cps/internal
+              desc: "authz/directory are pure: no internal module imports (docs/02 dependency rule)"
         domain-purity:
           files:
             - "**/internal/catalog/**"
             - "**/internal/jobs/**"
           deny:
-            - pkg: github.com/wernisag/ansible-cps/internal/config
-              desc: "catalog/jobs depend only on evidence (docs/02 dependency rule)"
-            - pkg: github.com/wernisag/ansible-cps/internal/api
-              desc: "catalog/jobs depend only on evidence (docs/02 dependency rule)"
+            - pkg: github.com/wernisag/ansible-cps/internal
+              desc: "catalog/jobs depend only on evidence (docs/02); evidence allowance arrives at M2"
   exclusions:
     paths:
       - testdata

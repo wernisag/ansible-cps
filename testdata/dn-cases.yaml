@@ -1,0 +1,51 @@
+# Общий набор кейсов нормализации DN и областей (читают тесты config, authz, directory).
+normalize:
+  - in: "CN=ws01, OU=Hosts, DC=corp, DC=example, DC=com"
+    want: "cn=ws01,ou=hosts,dc=corp,dc=example,dc=com"
+  - in: "dc=corp,dc=example,dc=com"
+    want: "dc=corp,dc=example,dc=com"
+  - in: "  DC=second , DC=root , DC=local  "
+    want: "dc=second,dc=root,dc=local"
+  - in: ""
+    want: ""
+  - in: "dc=corp,,dc=com"
+    want: ""
+scopes:
+  - type: domain
+    value: corp.example.com
+    want: "dc=corp,dc=example,dc=com"
+  - type: domain
+    value: CORP.EXAMPLE.COM
+    want: "dc=corp,dc=example,dc=com"
+  - type: forest
+    value: root.local
+    want: "dc=root,dc=local"
+  - type: dn
+    value: "OU=Branch, DC=corp, DC=example, DC=com"
+    want: "ou=branch,dc=corp,dc=example,dc=com"
+contains:
+  - scope: "dc=corp,dc=example,dc=com"
+    object: "cn=ws01,ou=hosts,dc=corp,dc=example,dc=com"
+    want: true
+  - scope: "dc=corp,dc=example,dc=com"
+    object: "dc=corp,dc=example,dc=com"
+    want: true
+  - scope: "ou=branch,dc=corp,dc=example,dc=com"
+    object: "cn=ws01,ou=branch,dc=corp,dc=example,dc=com"
+    want: true
+  - scope: "ou=branch,dc=corp,dc=example,dc=com"
+    object: "cn=ws01,ou=other,dc=corp,dc=example,dc=com"
+    want: false
+  - scope: "dc=second,dc=root,dc=local"
+    object: "cn=ws01,ou=org1,dc=second,dc=root,dc=local"
+    want: true
+  - scope: "dc=second,dc=root,dc=local"
+    object: "cn=ws01,ou=org3,dc=third,dc=root,dc=local"
+    want: false
+  - scope: "dc=second,dc=root,dc=local"
+    object: "dc=root,dc=local"
+    want: false
+  # суффикс должен совпадать по границе компонента, не по строке
+  - scope: "dc=corp,dc=example,dc=com"
+    object: "cn=x,dc=evilcorp,dc=example,dc=com"
+    want: false
