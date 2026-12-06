@@ -1,0 +1,25 @@
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "cps-tools:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("usage: cps-tools <command> [args]; commands: trace-check")
+	}
+	switch args[0] {
+	case "trace-check":
+		return traceCheck(args[1:])
+	default:
+		return fmt.Errorf("unknown command %q", args[0])
+	}
+}
