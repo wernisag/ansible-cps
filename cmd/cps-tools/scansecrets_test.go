@@ -7,7 +7,7 @@ import (
 )
 
 func TestCanaryDetected(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("testdata", "secrets", "canary.pem"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "testdata", "secrets", "canary.pem"))
 	if err != nil {
 		t.Fatal(err)
 	}
