@@ -22,7 +22,7 @@ linters:
         - (*strings.Builder).WriteString
         # ошибка записи в ResponseWriter не обрабатывается на уровне handler:
         # соединение уже оборвано, ответ не доставить (граница HTTP, docs/06 §1)
-        - fmt.Fprintln(http.ResponseWriter)
+        - fmt.Fprintln(net/http.ResponseWriter)
     exhaustive:
       default-signifies-exhaustive: true
     depguard:
