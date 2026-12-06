@@ -31,7 +31,10 @@ func generate(args []string) error {
 	if err := genCatalogSchemas(*root); err != nil {
 		return err
 	}
-	return genConfigDocs(*root)
+	if err := genConfigDocs(*root); err != nil {
+		return err
+	}
+	return genRoleMatrix(*root)
 }
 
 func genCatalogSchemas(root string) error {
