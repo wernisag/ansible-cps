@@ -85,14 +85,18 @@ func checkFile(path string) ([]lintDiag, error) {
 				}
 			case *ast.IfStmt:
 				if errName, ok := errNotNilCond(node.Cond); ok {
+					// Ошибка считается обработанной, если используется где-либо
+					// в ветке (передача, классификация, errors.Is и т.п.);
+					// запрещён возврат без какого-либо использования err.
+					if branchUsesError(node.Body, errName) {
+						return true
+					}
 					for _, stmt := range node.Body.List {
 						ret, ok := stmt.(*ast.ReturnStmt)
 						if !ok {
 							continue
 						}
-						if !returnsError(ret, errName) {
-							diags = append(diags, lintDiag{path, fset.Position(ret.Pos()).Line, fmt.Sprintf("err != nil branch returns without propagating %s", errName)})
-						}
+						diags = append(diags, lintDiag{path, fset.Position(ret.Pos()).Line, fmt.Sprintf("err != nil branch returns without propagating %s", errName)})
 					}
 				}
 			}
@@ -120,18 +124,13 @@ func errNotNilCond(cond ast.Expr) (string, bool) {
 	return "", false
 }
 
-func returnsError(ret *ast.ReturnStmt, errName string) bool {
-	for _, expr := range ret.Results {
-		found := false
-		ast.Inspect(expr, func(n ast.Node) bool {
-			if id, ok := n.(*ast.Ident); ok && id.Name == errName {
-				found = true
-			}
-			return !found
-		})
-		if found {
-			return true
+func branchUsesError(body *ast.BlockStmt, errName string) bool {
+	used := false
+	ast.Inspect(body, func(n ast.Node) bool {
+		if id, ok := n.(*ast.Ident); ok && id.Name == errName {
+			used = true
 		}
-	}
-	return false
+		return !used
+	})
+	return used
 }

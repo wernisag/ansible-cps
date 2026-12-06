@@ -13,6 +13,9 @@ import (
 
 var ErrNotFound = errors.New("directory: object not found")
 
+// ErrBindFailed — учётка чтения отвергнута (в отличие от недоступности сервера).
+var ErrBindFailed = errors.New("directory: bind failed")
+
 type PrincipalRef struct {
 	Type   string // group | user
 	Domain string

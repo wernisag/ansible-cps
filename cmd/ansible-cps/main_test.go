@@ -59,8 +59,11 @@ func TestConfigValidateOffline(t *testing.T) {
 }
 
 func TestSetupCheckHonestStatuses(t *testing.T) {
-	if err := run([]string{"setup-check", "--config", validConfig(t)}); err != nil {
-		t.Fatalf("valid config: no failed/unknown expected: %v", err)
+	// Без LDAP-стенда и с file:-секретами, которых нет в окружении,
+	// setup-check обязан честно сообщить unknown/failed по SQ-M4, а не «зелёный».
+	err := run([]string{"setup-check", "--config", validConfig(t)})
+	if err == nil || !strings.Contains(err.Error(), "SQ-M4") {
+		t.Fatalf("setup-check without LDAP stand must report SQ-M4: %v", err)
 	}
 	results := offlineChecks(nil)
 	for _, r := range results {
@@ -69,7 +72,7 @@ func TestSetupCheckHonestStatuses(t *testing.T) {
 		}
 	}
 	bad := writeConfig(t, strings.Replace(readValid(t), "mode: all", "", 1))
-	err := run([]string{"setup-check", "--config", bad})
+	err = run([]string{"setup-check", "--config", bad})
 	if err == nil || !strings.Contains(err.Error(), "SQ-M1") {
 		t.Fatalf("invalid config must fail SQ-M1: %v", err)
 	}

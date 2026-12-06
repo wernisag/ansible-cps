@@ -64,7 +64,7 @@ func dialServer(server string, t TenantParams, tlsCfg *tls.Config) (Conn, error)
 	c.SetTimeout(queryTimeout)
 	if err := c.Bind(t.BindDN, t.BindPassword); err != nil {
 		c.Close()
-		return nil, fmt.Errorf("bind: %w", err)
+		return nil, fmt.Errorf("%w: %s", ErrBindFailed, err)
 	}
 	return ldapConn{c: c, timeout: queryTimeout}, nil
 }

@@ -13,6 +13,7 @@ func TestLintErrorsFixtures(t *testing.T) {
 	}{
 		{"swallowed.go", []string{"returns without propagating err", "returns without propagating err"}},
 		{"propagated.go", nil},
+		{"classified.go", nil},
 		{"recover.go", []string{"recover() outside a marked boundary"}},
 	}
 	for _, c := range cases {
