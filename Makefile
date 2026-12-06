@@ -10,6 +10,8 @@ verify: generate
 	$(MAKE) test
 	go run ./cmd/cps-tools verify-api
 	go run ./cmd/cps-tools trace-check --stage=$(STAGE)
+	go run ./cmd/cps-tools scan-secrets
+	go run ./cmd/cps-tools report
 
 generate:
 	go run ./cmd/cps-tools generate
