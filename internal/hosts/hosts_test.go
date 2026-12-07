@@ -29,7 +29,8 @@ func runTests(t *testing.T, s hostStore) {
 		t.Fatal("unreachable must not block")
 	}
 
-	// AC: AC-FR12-4 — блокировка и снятие восстанавливаются из evidence
+	// блокировка и снятие восстанавливаются из evidence
+	// AC: AC-FR12-4
 	if err := s.Block(ctx, fqdn, "auth_failed", "evt-1"); err != nil {
 		t.Fatal(err)
 	}
