@@ -32,8 +32,8 @@ func runQueueTests(t *testing.T, store evidence.Store, proj jobs.Projection, que
 		t.Fatalf("claim: %q %v %v", id, ok, err)
 	}
 	// второй claim пуст
-	if _, ok, _ := queue.Claim(ctx, "w2", t0); ok {
-		t.Fatal("second claim must be empty")
+	if _, ok, err := queue.Claim(ctx, "w2", t0); err != nil || ok {
+		t.Fatalf("second claim must be empty: %v %v", ok, err)
 	}
 	if err := queue.Heartbeat(ctx, "q", "w1", t0); err != nil {
 		t.Fatal(err)
@@ -44,7 +44,10 @@ func runQueueTests(t *testing.T, store evidence.Store, proj jobs.Projection, que
 	if err := jobs.Reap(ctx, store, proj, queue, timeout, t0.Add(30*time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	st, _ := proj.Read(ctx, "q")
+	st, err := proj.Read(ctx, "q")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if st.Status != jobs.JobRunning {
 		t.Fatalf("early reap must not change job: %s", st.Status)
 	}
@@ -62,7 +65,11 @@ func runQueueTests(t *testing.T, store evidence.Store, proj jobs.Projection, que
 		t.Fatalf("reaped host: %+v", st2.Hosts)
 	}
 	// очередь очищена
-	if exp, _ := queue.Expired(ctx, t0.Add(200*time.Second)); len(exp) != 0 {
+	exp, err := queue.Expired(ctx, t0.Add(200*time.Second))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(exp) != 0 {
 		t.Fatalf("queue must be cleared: %v", exp)
 	}
 }
