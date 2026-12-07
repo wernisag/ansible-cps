@@ -39,7 +39,8 @@ func runQueueTests(t *testing.T, store evidence.Store, proj jobs.Projection, que
 		t.Fatal(err)
 	}
 
-	// AC: AC-FS-19 — просроченный heartbeat → unknown(executor_lost)
+	// просроченный heartbeat → unknown(executor_lost)
+	// AC: AC-FS-19
 	timeout := 60 * time.Second
 	if err := jobs.Reap(ctx, store, proj, queue, timeout, t0.Add(30*time.Second)); err != nil {
 		t.Fatal(err)
