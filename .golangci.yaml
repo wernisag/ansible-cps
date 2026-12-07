@@ -26,6 +26,10 @@ linters:
         # закрытие read-only LDAP-соединения не влияет на результат запроса
         - (github.com/wernisag/ansible-cps/internal/directory.Conn).Close
         - (*github.com/go-ldap/ldap/v3.Conn).Close
+        # cleanup-пути PostgreSQL: первичная ошибка уже возвращается наверх
+        - (github.com/jackc/pgx/v5.Tx).Rollback
+        - (github.com/jackc/pgx/v5/pgxpool.Conn).Exec
+        - (github.com/jackc/pgx/v5/pgxpool.Pool).Exec
     exhaustive:
       default-signifies-exhaustive: true
     depguard:
