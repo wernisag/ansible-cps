@@ -40,6 +40,9 @@ func ParseJobStatus(s string) (JobStatus, error) {
 }
 
 func (s JobStatus) MarshalJSON() ([]byte, error) {
+	if s == "" {
+		return json.Marshal("")
+	}
 	if _, err := ParseJobStatus(string(s)); err != nil {
 		return nil, err
 	}
@@ -82,6 +85,9 @@ func ParseHostStatus(s string) (HostStatus, error) {
 }
 
 func (s HostStatus) MarshalJSON() ([]byte, error) {
+	if s == "" {
+		return json.Marshal("")
+	}
 	if _, err := ParseHostStatus(string(s)); err != nil {
 		return nil, err
 	}
@@ -118,6 +124,9 @@ func ParseVerification(s string) (Verification, error) {
 }
 
 func (v Verification) MarshalJSON() ([]byte, error) {
+	if v == "" {
+		return json.Marshal("")
+	}
 	if _, err := ParseVerification(string(v)); err != nil {
 		return nil, err
 	}
@@ -188,6 +197,9 @@ func ParseReason(s string) (Reason, error) {
 }
 
 func (r Reason) MarshalJSON() ([]byte, error) {
+	if r == "" {
+		return json.Marshal("")
+	}
 	if _, err := ParseReason(string(r)); err != nil {
 		return nil, err
 	}

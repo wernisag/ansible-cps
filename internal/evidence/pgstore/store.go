@@ -21,6 +21,9 @@ func New(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool, now: time.Now}
 }
 
+// Pool даёт доступ к пулу для доменных проекций (чтение).
+func (s *Store) Pool() *pgxpool.Pool { return s.pool }
+
 func (s *Store) Append(ctx context.Context, e evidence.NewEvent) (evidence.Event, error) {
 	var out evidence.Event
 	err := s.Within(ctx, func(tx evidence.Tx) error {
@@ -66,6 +69,9 @@ type pgTx struct {
 	tx  pgx.Tx
 	now func() time.Time
 }
+
+// PG даёт доменным проекциям тот же транзакционный контекст (ADR-0004).
+func (t pgTx) PG() pgx.Tx { return t.tx }
 
 func (t pgTx) Append(ctx context.Context, e evidence.NewEvent) (evidence.Event, error) {
 	last, err := readEvents(ctx, t.tx, e.Stream)

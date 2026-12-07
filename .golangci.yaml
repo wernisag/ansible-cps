@@ -68,3 +68,8 @@ linters:
     paths:
       - testdata
       - bin
+    rules:
+      # внешние тест-пакеты (package foo_test) импортируют тестируемый модуль
+      - linters:
+          - depguard
+        path: _test\.go
