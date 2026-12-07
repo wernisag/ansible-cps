@@ -10,8 +10,8 @@ import (
 	"github.com/oklog/ulid/v2"
 )
 
-// buildEvent — общая подготовка события (seq, prev_hash, hash, валидация).
-func buildEvent(last []Event, e NewEvent, now time.Time, id string) (Event, error) {
+// BuildEvent — общая подготовка события (seq, prev_hash, hash, валидация).
+func BuildEvent(last []Event, e NewEvent, now time.Time, id string) (Event, error) {
 	if !e.Type.Valid() {
 		return Event{}, fmt.Errorf("unknown event type %q", e.Type)
 	}
@@ -29,6 +29,9 @@ func buildEvent(last []Event, e NewEvent, now time.Time, id string) (Event, erro
 	if at.IsZero() {
 		at = now
 	}
+	// PostgreSQL timestamptz хранит микросекунды: нормализуем до записи хэша,
+	// чтобы Append и Read давали идентичный канонический JSON.
+	at = at.UTC().Truncate(time.Microsecond)
 	if id == "" {
 		id = ulid.Make().String()
 	}
@@ -40,7 +43,7 @@ func buildEvent(last []Event, e NewEvent, now time.Time, id string) (Event, erro
 		EventID:    id,
 		Stream:     e.Stream,
 		Seq:        int64(len(last) + 1),
-		At:         at.UTC(),
+		At:         at,
 		Type:       e.Type,
 		Actor:      e.Actor,
 		Data:       data,
@@ -71,7 +74,7 @@ func NewMemStore() *MemStore {
 func (m *MemStore) Append(ctx context.Context, e NewEvent) (Event, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	ev, err := buildEvent(m.streams[e.Stream], e, m.now(), "")
+	ev, err := BuildEvent(m.streams[e.Stream], e, m.now(), "")
 	if err != nil {
 		return Event{}, err
 	}
@@ -111,7 +114,7 @@ func (m *MemStore) Within(ctx context.Context, fn func(Tx) error) error {
 type memTx struct{ store *MemStore }
 
 func (t memTx) Append(ctx context.Context, e NewEvent) (Event, error) {
-	ev, err := buildEvent(t.store.streams[e.Stream], e, t.store.now(), "")
+	ev, err := BuildEvent(t.store.streams[e.Stream], e, t.store.now(), "")
 	if err != nil {
 		return Event{}, err
 	}

@@ -24,6 +24,8 @@ func run(args []string) error {
 		return configValidate(args[2:])
 	case "setup-check":
 		return setupCheck(args[1:])
+	case "migrate":
+		return migrateCmd(args[1:])
 	case "server":
 		return serverCmd(args[1:])
 	case "worker", "all":
