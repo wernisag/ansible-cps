@@ -22,7 +22,8 @@ type catStore interface {
 func runStoreTests(t *testing.T, s catStore) {
 	ctx := context.Background()
 
-	// AC: AC-FR02-1, AC-FS-3 — нарушение схемы отклоняется с именем поля
+	// нарушение схемы отклоняется с именем поля
+	// AC: AC-FR02-1, AC-FS-3
 	_, err := s.Save(ctx, "category", "c1", map[string]any{"id": "c1"}, 0)
 	var inv catalog.InvalidInputError
 	if !errors.As(err, &inv) {
@@ -35,13 +36,15 @@ func runStoreTests(t *testing.T, s catStore) {
 		t.Fatalf("create: %+v %v", rec, err)
 	}
 
-	// AC: AC-FR02-3 — дубликат id при создании
+	// дубликат id при создании
+	// AC: AC-FR02-3
 	_, err = s.Save(ctx, "category", "c1", catalog.Category{ID: "c1", Name: "X"}, 0)
 	if !errors.Is(err, catalog.ErrDuplicateID) {
 		t.Fatalf("duplicate id: %v", err)
 	}
 
-	// AC: AC-FR19-6, AC-FS-4 — version_conflict
+	// version_conflict
+	// AC: AC-FR19-6, AC-FS-4
 	_, err = s.Save(ctx, "category", "c1", catalog.Category{ID: "c1", Name: "Y"}, 99)
 	if !errors.Is(err, catalog.ErrVersionConflict) {
 		t.Fatalf("version conflict: %v", err)
@@ -51,7 +54,8 @@ func runStoreTests(t *testing.T, s catStore) {
 		t.Fatalf("update: %+v %v", rec2, err)
 	}
 
-	// AC: AC-FR19-5 — catalog.changed с полным содержимым, версией, хэшами
+	// catalog.changed с полным содержимым, версией, хэшами
+	// AC: AC-FR19-5
 	evs, err := s.Evidence().Read(ctx, "catalog:category/c1")
 	if err != nil {
 		t.Fatal(err)
@@ -64,7 +68,8 @@ func runStoreTests(t *testing.T, s catStore) {
 		t.Fatalf("catalog.changed payload: %+v", d)
 	}
 
-	// AC: AC-FR19-7 — Replay == проекция
+	// Replay == проекция
+	// AC: AC-FR19-7
 	replayed, err := catalog.ReplayRecord(ctx, s.Evidence(), "category", "c1")
 	if err != nil {
 		t.Fatal(err)
@@ -85,7 +90,8 @@ func runStoreTests(t *testing.T, s catStore) {
 		t.Fatalf("Replay != projection:\n%s\n%s", rc, gc)
 	}
 
-	// AC: AC-FR19-8, AC-FS-40 — удаление при ссылках отказывает
+	// удаление при ссылках отказывает
+	// AC: AC-FR19-8, AC-FS-40
 	if _, err := s.Save(ctx, "grant", "g1", catalog.Grant{ID: "g1", Principal: catalog.Principal{Type: "group", Domain: "corp.example.com", SAM: "sw"}, Categories: []string{"c1"}}, 0); err != nil {
 		t.Fatal(err)
 	}
