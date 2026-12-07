@@ -59,7 +59,7 @@ flowchart LR
 | `api` | HTTP-контракт | всё выше | `api/openapi.yaml` |
 | `web` | UI поверх `api` | api | FR-04, FR-05, FR-08 |
 
-**Правило направления зависимостей:** `authz`, `ansiblegen`, `evidence`, `directory`, `artifacts` не зависят от других внутренних модулей и (кроме `directory` и `artifacts`) не делают сетевых вызовов; `catalog`, `rbac`, `jobs` зависят только от `evidence` (хранение — проекции свидетельств). Проверяется линтером импортов (`depguard` или аналог).
+**Правило направления зависимостей:** `authz`, `ansiblegen`, `evidence`, `directory`, `artifacts` не зависят от других внутренних модулей и (кроме `directory` и `artifacts`) не делают сетевых вызовов; `catalog`, `rbac`, `jobs`, `hosts` зависят только от `evidence` (хранение — проекции свидетельств). Проверяется линтером импортов (`depguard` или аналог).
 
 ## 3. Владельцы истин
 

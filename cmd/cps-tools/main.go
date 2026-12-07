@@ -25,6 +25,8 @@ func run(args []string) error {
 		return verifyConfig(args[1:])
 	case "verify-api":
 		return verifyAPI(args[1:])
+	case "verify-db-enums":
+		return verifyDBEnums(args[1:])
 	case "lint-errors":
 		return lintErrors(args[1:])
 	case "scan-secrets":

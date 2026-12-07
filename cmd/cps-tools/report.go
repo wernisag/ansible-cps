@@ -52,5 +52,10 @@ func report(args []string) error {
 		fmt.Printf("  %s\t%s\n", level, status)
 	}
 	fmt.Println("  SQ-B11 nesting strategy choice\tnot_checked (both in_chain/token_groups implemented; real-AD verification needs a stand)")
+	pgStatus := "not_run (CPS_TEST_PG_DSN unset)"
+	if os.Getenv("CPS_TEST_PG_DSN") != "" {
+		pgStatus = "run (real PostgreSQL test DB)"
+	}
+	fmt.Println("  Интеграция: PostgreSQL (evidence/проекции/очередь)\t" + pgStatus)
 	return nil
 }

@@ -1,4 +1,4 @@
-STAGE ?= M1
+STAGE ?= M2
 GOLANGCI_VERSION := v2.15.0
 
 .PHONY: verify generate test lint
@@ -9,6 +9,7 @@ verify: generate
 	$(MAKE) lint
 	$(MAKE) test
 	go run ./cmd/cps-tools verify-api
+	go run ./cmd/cps-tools verify-db-enums
 	go run ./cmd/cps-tools trace-check --stage=$(STAGE)
 	go run ./cmd/cps-tools scan-secrets
 	go run ./cmd/cps-tools report
