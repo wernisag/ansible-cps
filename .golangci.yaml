@@ -41,9 +41,25 @@ linters:
           files:
             - "**/internal/catalog/**"
             - "**/internal/jobs/**"
+            - "**/internal/rbac/**"
+            - "**/internal/hosts/**"
           deny:
-            - pkg: github.com/wernisag/ansible-cps/internal
-              desc: "catalog/jobs depend only on evidence (docs/02); evidence allowance arrives at M2"
+            - pkg: github.com/wernisag/ansible-cps/internal/authz
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/config
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/api
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/directory
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/catalog
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/jobs
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/rbac
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
+            - pkg: github.com/wernisag/ansible-cps/internal/hosts
+              desc: "catalog/jobs/rbac/hosts depend only on evidence (docs/02)"
   exclusions:
     paths:
       - testdata
