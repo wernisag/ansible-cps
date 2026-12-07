@@ -59,7 +59,11 @@ type backend interface {
 type store struct{ b backend }
 
 func (s store) Save(ctx context.Context, kind, id string, content any, ifMatch int64) (Record, error) {
-	if err := Validate(kind, mustJSON(content)); err != nil {
+	raw, err := json.Marshal(content)
+	if err != nil {
+		return Record{}, InvalidInputError{Field: kind, Msg: err.Error()}
+	}
+	if err := Validate(kind, raw); err != nil {
 		return Record{}, InvalidInputError{Field: kind, Msg: err.Error()}
 	}
 	cur, exists, err := s.b.read(ctx, kind, id)
@@ -179,14 +183,6 @@ func addToSet(set *Set, r Record) {
 			set.Grants = append(set.Grants, g)
 		}
 	}
-}
-
-func mustJSON(v any) []byte {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return []byte("{}")
-	}
-	return b
 }
 
 func (s store) Get(ctx context.Context, kind, id string) (Record, bool, error) {
