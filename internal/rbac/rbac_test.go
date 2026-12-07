@@ -26,7 +26,8 @@ var protected = rbac.PrincipalRef{Type: "user", Domain: "corp.example.com", SAM:
 func runTests(t *testing.T, s rbacStore) {
 	ctx := context.Background()
 
-	// AC: AC-FR21-7, AC-FS-37 — bootstrap create / repeat / mismatch
+	// bootstrap create / repeat / mismatch
+	// AC: AC-FR21-7, AC-FS-37
 	if err := s.EnsureBootstrap(ctx, protected); err != nil {
 		t.Fatalf("bootstrap create: %v", err)
 	}
@@ -38,7 +39,8 @@ func runTests(t *testing.T, s rbacStore) {
 		t.Fatalf("bootstrap mismatch: %v", err)
 	}
 
-	// AC: AC-FR21-2 — привязка роль+субъект+область roundtrip
+	// привязка роль+субъект+область roundtrip
+	// AC: AC-FR21-2
 	b := rbac.Binding{ID: "b1", Role: "Editor", Subject: rbac.PrincipalRef{Type: "group", Domain: "second.root.local", SAM: "org1-editors"}, Scope: rbac.Scope{DN: "ou=org1,dc=second,dc=root,dc=local"}}
 	rec, err := s.SaveBinding(ctx, b, 0, protected)
 	if err != nil || rec.Version != 1 {
@@ -64,7 +66,8 @@ func runTests(t *testing.T, s rbacStore) {
 		t.Fatalf("Replay != projection:\n%s\n%s", gc, rc)
 	}
 
-	// AC: AC-FR21-10 — rbac.binding_changed событие
+	// rbac.binding_changed событие
+	// AC: AC-FR21-10
 	evs, err := s.Evidence().Read(ctx, "rbac:b1")
 	if err != nil {
 		t.Fatal(err)
@@ -77,13 +80,15 @@ func runTests(t *testing.T, s rbacStore) {
 		t.Fatalf("binding_changed payload: %+v", d)
 	}
 
-	// AC: AC-FR21-8, AC-FS-38 — защищённый администратор неприкосновенен
+	// защищённый администратор неприкосновенен
+	// AC: AC-FR21-8, AC-FS-38
 	_, err = s.SaveBinding(ctx, rbac.Binding{ID: "bp", Role: "Viewer", Subject: protected, Scope: rbac.Scope{System: true}}, 0, protected)
 	if !errors.Is(err, rbac.ErrProtectedPrincipal) {
 		t.Fatalf("binding protected subject: %v", err)
 	}
 
-	// AC: AC-FR21-10 — rbac.denied событие
+	// rbac.denied событие
+	// AC: AC-FR21-10
 	if err := rbac.RecordDenied(ctx, s.Evidence(), evidence.Actor{Kind: "subject", SID: "S-1"}, "host_ops", "Viewer", "forbidden"); err != nil {
 		t.Fatal(err)
 	}
